@@ -1,13 +1,22 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, ShoppingCart, Heart, User, ChevronDown } from 'lucide-react';
+import { Search, ShoppingCart, Heart, User, ChevronDown, LogOut } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from './ui/dropdown-menu';
 
 const Header = () => {
   const navigate = useNavigate();
   const { cartCount, wishlistItems } = useCart();
+  const { user, isAuthenticated, logout } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
 
   const handleSearch = (e) => {
@@ -15,6 +24,11 @@ const Header = () => {
     if (searchQuery.trim()) {
       navigate(`/products?search=${encodeURIComponent(searchQuery)}`);
     }
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
   };
 
   return (
@@ -50,14 +64,45 @@ const Header = () => {
 
           {/* Right Side Actions */}
           <div className="flex items-center gap-6">
-            {/* Login */}
-            <Button
-              variant="ghost"
-              className="text-white hover:bg-[#1c5bbf] hover:text-white font-medium text-base h-auto py-1.5 px-6"
-            >
-              <User className="w-4 h-4 mr-1.5" />
-              Login
-            </Button>
+            {/* Login / User Menu */}
+            {isAuthenticated ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="text-white hover:bg-[#1c5bbf] hover:text-white font-medium text-base h-auto py-1.5 px-6"
+                  >
+                    <User className="w-4 h-4 mr-1.5" />
+                    {user?.name?.split(' ')[0] || 'Account'}
+                    <ChevronDown className="w-4 h-4 ml-1" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem onClick={() => navigate('/profile')}>
+                    <User className="w-4 h-4 mr-2" />
+                    My Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate('/profile')}>
+                    <ShoppingCart className="w-4 h-4 mr-2" />
+                    My Orders
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout} className="text-red-600">
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button
+                onClick={() => navigate('/login')}
+                variant="ghost"
+                className="text-white hover:bg-[#1c5bbf] hover:text-white font-medium text-base h-auto py-1.5 px-6"
+              >
+                <User className="w-4 h-4 mr-1.5" />
+                Login
+              </Button>
+            )}
 
             {/* Wishlist */}
             <Link to="/wishlist" className="relative group">
